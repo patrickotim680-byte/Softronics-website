@@ -3,98 +3,77 @@ import Link from 'next/link';
 import type { Product } from '@/types/database';
 import { ProductStatusBadge } from './status-badge';
 
-/** Softronics' own mark, used as the icon for any product without its own logo yet. */
-const FALLBACK_ICON = '/brand/softronics-mark.png';
-
 /**
- * The app icon: the product's real logo on a solid rounded square, or the
- * Softronics mark until one is uploaded for this product.
+ * The app icon: the product's real logo once one is uploaded, or a plain
+ * initial on a brand-tinted square until then (swap in real app art later).
  */
 function ProductIcon({ product }: { product: Product }) {
-  return (
-    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-paper shadow-md ring-1 ring-white/20 md:h-14 md:w-14">
-      <Image
-        src={product.logo_url ?? FALLBACK_ICON}
-        alt={`${product.name} logo`}
-        fill
-        sizes="56px"
-        className="object-contain p-2"
-        unoptimized
-      />
-    </div>
-  );
-}
-
-/**
- * Banner with a caption bar anchored inside it — icon, name and category
- * together, never straddling the image edge (the liteapks/Spotify pattern).
- * Falls back to a soft brand glow when there's no cover image yet.
- */
-function ProductBanner({ product }: { product: Product }) {
-  return (
-    <div className="relative aspect-[16/9] overflow-hidden bg-ink/[0.04]">
-      {product.image_url ? (
+  if (product.logo_url) {
+    return (
+      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-paper shadow-sm ring-1 ring-ink/[0.06]">
         <Image
-          src={product.image_url}
-          alt=""
-          aria-hidden="true"
+          src={product.logo_url}
+          alt={`${product.name} logo`}
           fill
-          sizes="(max-width: 768px) 100vw, 600px"
-          className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
+          sizes="56px"
+          className="object-contain p-2"
           unoptimized
         />
-      ) : (
-        <div className="h-full w-full bg-[radial-gradient(70%_70%_at_50%_40%,oklch(var(--brand)/0.18),transparent_75%)]" />
-      )}
-
-      {/* scrim so the caption bar stays legible over any image */}
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-
-      <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-4 md:p-5">
-        <ProductIcon product={product} />
-        <div className="min-w-0">
-          <h3 className="truncate text-[1.125rem] font-semibold leading-tight tracking-[-0.02em] text-white md:text-[1.25rem]">
-            {product.name}
-          </h3>
-          {product.category && (
-            <p className="truncate text-sm font-medium text-white/80">{product.category}</p>
-          )}
-        </div>
       </div>
+    );
+  }
+
+  return (
+    <div
+      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand/[0.12] text-2xl font-bold text-brand-strong"
+      aria-hidden="true"
+    >
+      {product.name.charAt(0).toUpperCase()}
     </div>
   );
 }
 
 /**
- * Product card: banner with icon + name + category inside it, then status,
- * description and a "Learn more" link below.
+ * Product card: a flat, quiet tile — icon, name, category, status, a short
+ * line of description, and a "Learn more" link. No hero image: the product
+ * speaks for itself once real app art is in, not a stock banner.
  * Used on the homepage and the Products page. Wrap it in an <li>.
  */
 export function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="card card-soft card-lift group flex h-full flex-col overflow-hidden"
+      className="card card-soft card-lift group flex h-full flex-col gap-4 p-6 md:p-7"
     >
-      <ProductBanner product={product} />
-      <div className="flex flex-1 flex-col p-7 md:p-8">
-        <ProductStatusBadge status={product.status} className="self-start" />
-
-        {product.short_description && (
-          <p className="mt-3 line-clamp-2 text-[1.0625rem] leading-relaxed text-muted">
-            {product.short_description}
-          </p>
-        )}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[0.9375rem] font-medium text-brand-strong">
-          Learn more
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-500 ease-out group-hover:translate-x-1"
-          >
-            →
-          </span>
-        </span>
+      <div className="flex items-center gap-4">
+        <ProductIcon product={product} />
+        <div className="min-w-0">
+          <h3 className="truncate text-[1.1875rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+            {product.name}
+          </h3>
+          {product.category && (
+            <p className="truncate text-sm font-medium text-brand-strong">{product.category}</p>
+          )}
+        </div>
       </div>
+
+      <ProductStatusBadge status={product.status} className="self-start" />
+
+      {product.short_description && (
+        <p className="line-clamp-2 text-[0.9375rem] leading-relaxed text-muted">
+          {product.short_description}
+        </p>
+      )}
+
+      <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[0.9375rem] font-medium text-brand-strong">
+        Learn more
+        <span
+          aria-hidden="true"
+          className="transition-transform duration-500 ease-out group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </span>
     </Link>
   );
 }
