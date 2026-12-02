@@ -12,6 +12,14 @@ const supabaseHost = (() => {
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // Matches the 5 MB limit advertised on the media upload form. Next's
+      // own default is 1 MB, which was silently rejecting larger images
+      // before our own size check in lib/storage.ts ever ran.
+      bodySizeLimit: '6mb',
+    },
+  },
   images: {
     // Supabase Storage is the intended media provider. Extra hosts can be added here.
     remotePatterns: [
