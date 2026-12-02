@@ -39,11 +39,11 @@ function ProductIcon({ product, size = 56 }: { product: Product; size?: number }
 }
 
 /**
- * Product card: once real cover art is uploaded, the card is the art — a
- * full banner with the logo as a small corner badge and nothing else
- * layered on top. No status pill, no boilerplate description competing
- * with it; the image already carries the brand. Falls back to the plain
- * icon + name tile only for a product that has no cover image yet.
+ * Product card: once real cover art is uploaded, the card IS the art — the
+ * full banner, nothing laid over or appended below it. The image already
+ * carries the logo, name and category baked in, so no duplicate icon, no
+ * status pill, no boilerplate text competing with it. Falls back to the
+ * plain icon + name tile only for a product that has no cover image yet.
  * Used on the homepage and the Products page. Wrap it in an <li>.
  */
 export function ProductCard({ product }: { product: Product }) {
@@ -51,7 +51,8 @@ export function ProductCard({ product }: { product: Product }) {
     return (
       <Link
         href={`/products/${product.slug}`}
-        className="card card-lift group block h-full overflow-hidden p-0"
+        aria-label={`${product.name} — ${product.category ?? 'Softronics product'}`}
+        className="card card-lift group relative block h-full overflow-hidden p-0"
       >
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface">
           <Image
@@ -62,23 +63,6 @@ export function ProductCard({ product }: { product: Product }) {
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             unoptimized
           />
-        </div>
-        <div className="flex items-center gap-3 p-5">
-          <ProductIcon product={product} size={40} />
-          <div className="min-w-0">
-            <h3 className="truncate text-[1.0625rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
-              {product.name}
-            </h3>
-            {product.category && (
-              <p className="truncate text-sm text-muted">{product.category}</p>
-            )}
-          </div>
-          <span
-            aria-hidden="true"
-            className="ml-auto shrink-0 text-[0.9375rem] font-medium text-brand-strong transition-transform duration-500 ease-out group-hover:translate-x-1"
-          >
-            →
-          </span>
         </div>
       </Link>
     );
