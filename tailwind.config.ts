@@ -37,7 +37,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        // SF Pro on Apple devices, Inter everywhere else.
+        // SF Pro on Apple devices, Geist everywhere else.
         sans: [
           '-apple-system',
           'BlinkMacSystemFont',
